@@ -523,6 +523,20 @@
   .field span{left:var(--l,auto);right:var(--r,auto);top:var(--t)}
   @media (max-width:820px){.field span{left:var(--ml,auto);right:var(--mr,auto);top:var(--mt)}}
 </style>
+<!-- GA4: 배포 주소에서만 수집 -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  window.track = function(name, params){ if (window.__gaOn) gtag('event', name, params || {}); };
+  if (location.hostname === 'seojin4827-design.github.io') {
+    window.__gaOn = true;
+    var s = document.createElement('script'); s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=G-DJFNY1YRT0';
+    document.head.appendChild(s);
+    gtag('js', new Date());
+    gtag('config', 'G-DJFNY1YRT0');
+  }
+</script>
 </head>
 <body>
 
@@ -878,6 +892,7 @@
     window.scrollTo(0, 0);
     try { history.replaceState(null, '', '#' + id); } catch (e) {}
     drawLinks();
+    track('tab_view', {tab: id});
   };
   tabs.forEach(t => t.addEventListener('click', () => openTab(t.dataset.target)));
 
@@ -886,6 +901,7 @@
     ptabs.forEach(b => b.setAttribute('aria-selected', b.dataset.proj === id));
     document.querySelectorAll('.proj').forEach(p => p.hidden = p.id !== id);
     drawLinks();
+    track('project_view', {project: id});
   };
   ptabs.forEach(b => b.addEventListener('click', () => { openProj(b.dataset.proj); b.scrollIntoView({block: 'nearest', inline: 'nearest'}); }));
 
@@ -914,6 +930,7 @@
     slides.forEach((s, k) => s.hidden = k !== i);
     art.querySelectorAll('.stepper button').forEach((b, k) => k === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
     const last = i === slides.length - 1;
+    if (last && !art.dataset.done) { art.dataset.done = '1'; track('result_view', {project: art.id}); }
     art.querySelector('.snav .count').innerHTML = `<b>${String(i + 1).padStart(2, '0')}</b> / ${String(slides.length).padStart(2, '0')}`;
     art.querySelector('.btn3d.prev').hidden = i === 0;
     const nx = art.querySelector('.btn3d.next');
@@ -988,6 +1005,7 @@
   }));
   lb.addEventListener('click', () => lb.close ? lb.close() : lb.removeAttribute('open'));
 
+  document.addEventListener('click', e => { const a = e.target.closest('a[href*="instagram.com"]'); if (a) track('instagram_click', {link_url: a.href}); });
   const h0 = location.hash.slice(1);
   if (h0 && document.getElementById(h0) && document.getElementById(h0).classList.contains('proj')) { openTab('experience'); goProj(h0); }
   else openTab(h0 || 'profile');
